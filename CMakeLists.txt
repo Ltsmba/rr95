@@ -247,6 +247,8 @@ add_library(rr95_shim OBJECT
     src/features/achievements.c src/features/achievements_race.c src/features/achievements_runtime.c src/features/achievements_screen.c
     src/features/lan_adapter.c src/features/lan_lobby.c src/features/lan_lobby_screen.c src/features/course_map.c
     src/features/course_map_layer.c
+    src/features/garage.c src/features/bike_stats.c src/features/bike_shop.c src/features/bike_bill.c src/features/owned_bikes.c
+    src/features/weapon_shop.c src/features/weapon_shop_picture.c src/features/owned_weapon.c src/features/weapon_race.c src/features/tire_iron.c
 )
 target_link_libraries(rr95_shim PRIVATE rr95_api SDL3::SDL3)
 target_include_directories(rr95_shim PRIVATE "${RR95_GAME_DIR}" "${RR95_GENERATED_DIR}")
@@ -739,8 +741,17 @@ if(BUILD_TESTING)
     rr95_add_unit_test(rr95_save_slots_tests NAME save_slots SOURCES tests/save_slots.c src/features/save_slots.c
         OPTIONS -Wall -Wextra -Werror -Wno-format-truncation ARGS "${CMAKE_CURRENT_BINARY_DIR}/save_slots"
         "${RR95_GAME_DIR}")
+    rr95_add_unit_test(rr95_owned_bikes_tests NAME owned_bikes GAME_OBJECTS
+        SOURCES tests/owned_bikes.c src/features/owned_bikes.c src/features/owned_weapon.c src/features/save_slots.c)
+    set_source_files_properties(tests/owned_bikes.c PROPERTIES COMPILE_OPTIONS -Werror)
+    rr95_add_unit_test(rr95_owned_weapon_tests NAME owned_weapon GAME_OBJECTS
+        SOURCES tests/owned_weapon.c src/features/owned_weapon.c src/features/weapon_race.c)
+    set_source_files_properties(tests/owned_weapon.c PROPERTIES COMPILE_OPTIONS -Werror)
+    rr95_add_unit_test(rr95_tire_iron_tests NAME tire_iron GAME_OBJECTS
+        SOURCES tests/tire_iron.c src/features/tire_iron.c)
+    set_source_files_properties(tests/tire_iron.c PROPERTIES COMPILE_OPTIONS -Werror)
     rr95_add_unit_test(rr95_save_runtime_tests NAME save_runtime GAME_OBJECTS
-        SOURCES tests/save_runtime.c src/features/save_slots.c ${RR95_SAVE_RUNTIME_TEST_SOURCES}
+        SOURCES tests/save_runtime.c src/features/save_slots.c src/features/owned_bikes.c src/features/owned_weapon.c ${RR95_SAVE_RUNTIME_TEST_SOURCES}
             ${RR95_GAME_DIR}/common/BIKEMOVECOMMON.C ${RR95_GAME_DIR}/common/FRAMEPUBLISHCOMMON.C
             ${RR95_GAME_DIR}/bss/SAVELOADBSS.CPP)
     if(RR95_ARCH STREQUAL "x64")

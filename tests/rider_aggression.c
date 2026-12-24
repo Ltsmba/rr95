@@ -43,6 +43,7 @@ char __fastcall IsAttackAnimBackhandOrKick(struct Racer *bike) { (void)bike; ret
 void __fastcall ApplyAttackHitDamage(struct Racer *a, struct Racer *b) { (void)a; (void)b; ++hits; }
 void __fastcall ApplyAttitudeDelta(struct Racer *a, struct Racer *b, int event) { (void)a; (void)b; (void)event; }
 void __fastcall PublishWeaponHandover(struct Racer *a, struct Racer *b) { (void)a; (void)b; }
+void rr95_weapon_stolen(struct Rider *a, struct Rider *b) { (void)a; (void)b; }
 char __fastcall SetRacerAnimation(AnimChannel *c, signed char seq) { c->bSeq = seq; return 1; }
 char __fastcall SetRacerNextAnimation(AnimChannel *c, signed char seq) { c->bNextSeq = seq; return 1; }
 struct Racer *__fastcall FindRacerInProximity(struct Racer *racer, char forward, int range)

@@ -1,6 +1,7 @@
 #include "jpeg_windows_types.h"
 #include "screen_images_native.h"
 #include "restroom_pictures_bridge.h"
+#include "garage_bridge.h"
 #include "SCRATCH.H"
 #include "../renderer/full_color_picture.h"
 
@@ -136,6 +137,14 @@ WORD *__fastcall LoadScreenImage(const char *name)
     for (unsigned i = 0; i < SCREEN_CACHE_SLOTS; ++i) {
         ScreenScratchRecord *record = &cache->records[i];
         if (!strcmp(record->szName, name)) return use_record(cache, record);
+    }
+
+    ScreenScratchRecord *oldest = &cache->records[0];
+    for (unsigned i = 1; i < SCREEN_CACHE_SLOTS; ++i)
+        if (cache->records[i].nRank < oldest->nRank) oldest = &cache->records[i];
+    if (rr95_garage_screen_image(name, oldest->pFrame)) {
+        strcpy(oldest->szName, name);
+        return use_record(cache, oldest);
     }
 
     /* Resolve by name so an evicted base cannot be mistaken for unrelated art. */

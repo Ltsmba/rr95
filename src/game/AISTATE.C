@@ -4,6 +4,7 @@
 #include "../compat/vibration_bridge.h"
 #include "../compat/rider_aggression_bridge.h"
 #include "../compat/upstream_declarations.h"
+#include "../compat/owned_weapon_bridge.h"
 #include "BIKEIMPACT.H"
 #include "ATTACKANIM.H"
 #include "SAVEGAME.H"
@@ -642,7 +643,7 @@ void __fastcall ProcessCombatInteraction(struct Racer *pBike)
             pVictim->pRider->nWeapon = 0;
             pVictim->pRider->nAttack = 0;
             pBike->pRider->dwWeaponGuard = g_dwFrameCounter + 300;
-            PublishWeaponHandover(pBike, pVictim);
+            PublishWeaponHandover(pBike, pVictim); rr95_weapon_stolen(pBike->pRider, pVictim->pRider);
             nLeft = (BYTE)IsAttackAnimLeftSide(pVictim);
             SetRacerAnimation(pChannel, (signed char)g_anRiderAnimMap[ATTACK_STOLEN +
                 pBike->pRider->nAttack + nLeft * ATTACK_WEAPON_COUNT]);
@@ -731,8 +732,8 @@ void __fastcall ApplyAttackHitDamage(struct Racer *pAttacker, struct Racer *pVic
         }
     }
     if (pRider->nAttack == 3) nBikeDamage = nDamage / 4 + 1;
-    else nBikeDamage = 0;
-    ApplyBikeImpact(pVictim, nDamage, nBikeDamage, nBikeDamage ? IMPACT_KNOCKBACK : IMPACT_COMBAT);
+    else nBikeDamage = rr95_weapon_bike_damage(pRider, nDamage);
+    ApplyBikeImpact(pVictim, nDamage, nBikeDamage, nAttack == 3 ? IMPACT_KNOCKBACK : IMPACT_COMBAT);
 }
 
 // IsAttackAnimBackhandOrKick @ 0x00409bd0 -- __fastcall(ECX = bike), either-side backhand or kick predicate in AL.

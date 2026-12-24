@@ -20,6 +20,13 @@ typedef struct RR95MixColumns { int track_right, value_left, value_right, mute_l
 RR95MixColumns rr95_sound_mix_columns(int mute_width);
 char *rr95_display_menu_text(uint32_t id);
 char *rr95_display_menu_heading(uint32_t id);
+/* Text for ids outside the game's string table; heading: for the big title rather than the entry itself. */
+extern char *(*rr95_menu_text_hook)(uint32_t id, int heading);
+/* Draws the whole help panel for this help id itself, or returns 0 to leave it to the game. The id is 0 for text that
+ * is not a help text, such as a price in the showroom. */
+extern int (*rr95_menu_help_hook)(void *window, uint32_t help_id);
+/* Called before a menu screen opens. */
+extern void (*rr95_menu_prepare_hook)(int screen);
 void *rr95_display_locale_loaded(uint32_t locale, void *module);
 
 #endif

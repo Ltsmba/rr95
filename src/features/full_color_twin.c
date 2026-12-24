@@ -5,6 +5,7 @@
 #include "full_color_twin.h"
 #include "bike_shadows.h"
 #include "rider_colors.h"
+#include "tire_iron.h"
 #include "../compat/full_color_twin_bridge.h"
 #include "../renderer/twin_target.h"
 #include "../settings/feature_flags.h"
@@ -81,7 +82,8 @@ static const RRTwinPaint *true_paint(unsigned sprite, const void *node)
     if (!quad || !rr_twin_target.twin || row < 0 || (int)sprite != row || (int)sprite >= g_nMaxRacerCount - 1 ||
         quad->nFrame < 0 || quad->nFrame >= BIKER_FRAME_COUNT || !quad->pTexture)
         return NULL;
-    const BikerFrame *frame = &g_aBobBikerFrames[quad->nFrame];
+    const BikerFrame *frame = rr95_tire_iron_frame((int)sprite, quad->nFrame);
+    if (!frame) frame = &g_aBobBikerFrames[quad->nFrame];
     const BYTE *texels = ((const struct DynamicFrame *)quad->pTexture)->pPixels;
     if (!frame->pPixels || !texels) return NULL;
     for (int y = 0; y < frame->nHeight; ++y) {

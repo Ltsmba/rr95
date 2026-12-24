@@ -41,6 +41,7 @@ static const char *const shape_words[] = {"classic", "wide"};
 static const char *const frame_names[] = {"MATTE-wide.png", "MATTE-wide-169.png"};
 
 static RRSettings *store;
+bool (*rr95_menu_art_skip_hook)(const char *name);
 static bool enabled = true, art_enabled = true;
 static bool in_race, active;
 static int base_width = 640, race_width = 640;
@@ -177,6 +178,8 @@ static bool bottom_grid(void)
     case MENU_SCREEN_BIKE:
     case MENU_SCREEN_KLUB:
     case MENU_SCREEN_BULLETIN:
+    case MENU_SCREEN_GARAGE:
+    case MENU_SCREEN_WEAPONS:
         return true;
     default:
         return false;
@@ -520,6 +523,7 @@ static bool find_art(const char *relative, bool lit)
 static const char *art_for_background(const char *name)
 {
     if (!art_enabled || !name || !*name || strlen(name) > 200) return NULL;
+    if (rr95_menu_art_skip_hook && rr95_menu_art_skip_hook(name)) return NULL;
     if (art_state >= 0 && art_for_wide == enabled && !strcmp(art_for, name)) return art_state ? art_path : NULL;
     snprintf(art_for, sizeof art_for, "%s", name);
     art_for_wide = enabled;

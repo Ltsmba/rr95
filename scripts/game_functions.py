@@ -9,6 +9,7 @@ so a copy keeps its src/game line numbers.
 
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 
@@ -240,7 +241,7 @@ def quoted(path):
 
 
 def prepare(root, output, arch, listing=None):
-    root, output = Path(root).resolve(), Path(output).resolve()
+    root, output = Path(os.path.abspath(root)), Path(os.path.abspath(output))
     if output.is_relative_to(root / "src") or root.is_relative_to(output):
         raise PreparationFailure("test function copies must be outside the source tree")
     if arch not in {"x86", "x64"}:

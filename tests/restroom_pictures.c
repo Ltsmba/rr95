@@ -18,6 +18,17 @@ static char root[MAX_PATH], art[MAX_PATH + 16], ini[MAX_PATH + 16];
 
 char *__fastcall GetSceneName(int nScreen, const MenuControl *pControl);
 
+char *rr95_garage_scene(int control_id)
+{
+    (void)control_id;
+    return NULL;
+}
+
+char *rr95_garage_street(char *scene)
+{
+    return scene;
+}
+
 static char game_path[MAX_PATH] = "C:/Road Rash/Images/Postcard/Rest2.RRI";
 static char reference_path[MAX_PATH] = "C:/Road Rash/Images/Postcard/RestB.RRI";
 static bool reference_installed, menu_art = true, wide = true;

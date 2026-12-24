@@ -158,6 +158,7 @@ void __fastcall MarkRacerFinished(struct Rider *entity) { (void)entity; }
 void __fastcall ApplyAttackHitDamage(struct Racer *attacker, struct Racer *target)
 { (void)attacker; target->pRider->pStats->nHealth -= 10; ++hits; }
 void __fastcall PublishWeaponHandover(struct Racer *entity, struct Racer *donor) { (void)entity; (void)donor; }
+void rr95_weapon_stolen(struct Rider *a, struct Rider *b) { (void)a; (void)b; }
 char __fastcall IsAttackAnimBackhandOrKick(struct Racer *entity) { return entity->pRider->nAttack == 3; }
 char __fastcall IsAttackAnimLeftSide(struct Racer *entity) { (void)entity; return 0; }
 char __fastcall IsAttackAnimRightSide(struct Racer *entity) { (void)entity; return 1; }

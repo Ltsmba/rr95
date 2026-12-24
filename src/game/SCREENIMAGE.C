@@ -3,6 +3,7 @@
 #endif
 #include "../compat/jpeg_windows_types.h"
 #include "../compat/restroom_pictures_bridge.h"
+#include "../compat/garage_bridge.h"
 // Result, screen and scene art names, then screen-surface recovery, pixel conversion, the screen-image cache,
 // JPEG loading, and back-buffer restore and capture, 0x0041d7d0..0x0041ea20.
 #include "MENUINPUT.H"
@@ -90,7 +91,9 @@ char *__fastcall GetScreenArtName(int nOldScreen, int nScreen, int nTextId)
     case MENU_SCREEN_TRACKS:
     case MENU_SCREEN_NETWORK_TRACKS:
     case MENU_SCREEN_BULLETIN: return "Postcard";
-    case MENU_SCREEN_STREET: return "Street";
+    case MENU_SCREEN_STREET: return rr95_garage_street("Street");
+    case MENU_SCREEN_GARAGE: return rr95_garage_scene(0);
+    case MENU_SCREEN_WEAPONS: return rr95_garage_scene(0x474400); // RR95_LOST_LABEL
     case MENU_SCREEN_OLLEYS: return "Olleys";
     case MENU_SCREEN_KLUB: return "Panzer";
     case MENU_SCREEN_BIKE:
@@ -142,6 +145,7 @@ char *__fastcall GetScreenArtName(int nOldScreen, int nScreen, int nTextId)
 // FUNCTION: ROADRASH 0x0041dbc0
 char *__fastcall GetSceneName(int nScreen, const MenuControl *pControl)
 {
+    if (nScreen == MENU_SCREEN_GARAGE || nScreen == MENU_SCREEN_WEAPONS) return rr95_garage_scene(pControl->dwCtrlId);
     switch ((int)pControl->dwCtrlId) {
     case CONTROL_CITY:
         return g_abLocalPlayer[PLAYER_COURSES_WON] & 1 ? "Postcard/QCity" : "Postcard/City";
@@ -170,11 +174,12 @@ char *__fastcall GetSceneName(int nScreen, const MenuControl *pControl)
     case 39: return "Chars/Mike-N";
     case 48:
         if (nScreen == MENU_SCREEN_BULLETIN) return "Postcard/Klub";
-        if (nScreen == MENU_SCREEN_STREET) return "Street/Klub";
+        if (nScreen == MENU_SCREEN_STREET) return rr95_garage_street("Street/Klub");
         break;
-    case 50: return "Street/Olley";
+    case 50: return rr95_garage_street("Street/Olley");
+    case 0x474100: return rr95_garage_street("Street/Garage"); // RR95_GARAGE_LABEL
     case 8:
-        if (nScreen == MENU_SCREEN_STREET) return "Street/Home";
+        if (nScreen == MENU_SCREEN_STREET) return rr95_garage_street("Street/Home");
         break;
     case 96: return "Showroom/Rat/Banzai";
     case 98: return "Showroom/Rat/Kamikaze";
@@ -389,6 +394,7 @@ WORD *__fastcall LoadScreenImage(const char *pszName)
             if (!strcmp(g_ScreenImageCache.records[nIndex].szName, pszName)) nHit = nIndex;
             else if (!g_ScreenImageCache.records[nIndex].nRank) nFree = nIndex;
         }
+        if (nHit == -1 && rr95_garage_screen_image(pszName, g_ScreenImageCache.records[nFree].pFrame)) nHit = nFree;
         if (nHit == -1) {
             pszPath = rr95_restroom_asset(BuildAssetPath, "Images/", pszName, ".JPG");
             if (!pszPath) {

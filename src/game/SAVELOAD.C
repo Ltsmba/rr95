@@ -2,6 +2,7 @@
 #include "../compat/racer_data_native.h"
 #endif
 #include "../compat/rider_colors_bridge.h"
+#include "../compat/owned_bikes_bridge.h"
 #include "SAVEGAME.H"
 #include <string.h>
 #include "SOUNDLOAD.H"
@@ -71,7 +72,7 @@ void SaveGameData(void)
 #endif
         g_aSaveFileImage[1] = 0xcafedead;
         g_aSaveFileImage[0] = CalculateChecksum((BYTE *)(g_aSaveFileImage + 1), sizeof(g_aSaveFileImage) - sizeof(DWORD));
-        if (!WriteFile(hFile, g_aSaveFileImage, sizeof(g_aSaveFileImage), &dwWritten, 0)) {
+        if (!WriteFile(hFile, g_aSaveFileImage, sizeof(g_aSaveFileImage), &dwWritten, 0) || !rr95_owned_bikes_save(hFile, g_aSaveFileImage[0])) {
             ShowErrorMessage(0, g_pLocaleStrings[SAVE_WRITE_ERROR_TEXT], g_szSaveFilePath, strerror(GetLastError()));
         } else {
             g_bUnsavedChanges = 0; rr95_rider_colors_saved(g_szSaveFilePath);
@@ -135,7 +136,7 @@ void LoadUserSaveData(void)
             } while (--nBikes);
 #endif
             SetGameMode(2);
-            g_bUnsavedChanges = 0; rr95_rider_colors_loaded(g_szSaveFilePath);
+            g_bUnsavedChanges = 0; rr95_owned_bikes_load(hFile, g_aSaveFileImage[0]); rr95_rider_colors_loaded(g_szSaveFilePath);
         }
         CloseHandle(hFile);
     }

@@ -34,6 +34,7 @@
 #include "../features/background_play.h"
 #include "../features/widescreen.h"
 #include "../features/full_color_pictures.h"
+#include "../features/garage.h"
 #include "window_memory.h"
 #include "../features/race_music.h"
 #include "../features/hq_music.h"
@@ -607,6 +608,7 @@ int main(int argc, char **argv)
     rr95_race_resolution_startup(g_shim.settings);
     rr95_widescreen_startup(g_shim.settings);
     rr95_full_color_pictures_startup(g_shim.settings);
+    rr95_garage_startup();
     rr95_race_picture_startup(g_shim.settings);
     rr95_bike_shadows_startup(g_shim.settings);
     if (!rr95_twin_startup(g_shim.settings, config.twin_check)) shim_log("cannot load full-color twin settings");

@@ -3,7 +3,7 @@
 
 #include "MENU.H"
 
-enum { MENU_SCREEN_COUNT = 36 };
+enum { MENU_SCREEN_COUNT = 38 };
 #if defined(_WIN64)
 #pragma pack(push, 8)
 #else

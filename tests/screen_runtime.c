@@ -86,6 +86,24 @@ static char *__fastcall fixture_path(const char *directory, const char *name, co
     return NULL;
 }
 
+char *rr95_garage_scene(int control_id)
+{
+    (void)control_id;
+    return NULL;
+}
+
+char *rr95_garage_street(char *scene)
+{
+    return scene;
+}
+
+int rr95_garage_screen_image(const char *name, void *frame)
+{
+    (void)name;
+    (void)frame;
+    return 0;
+}
+
 char *rr95_restroom_asset(RR95RestroomAssetPath build, const char *directory, const char *name, const char *extension)
 {
     REQUIRE(build);

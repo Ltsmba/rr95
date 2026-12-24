@@ -6,6 +6,7 @@
 #include "../compat/opponents_bridge.h"
 #include "../compat/rider_colors_bridge.h"
 #include "../compat/achievements_bridge.h"
+#include "../compat/owned_weapon_bridge.h"
 #include <windows.h>
 #include "RECORDS.H"
 #include <stdlib.h>
@@ -264,7 +265,7 @@ void InitializeRace(void)
     }
 
     rr95_opponents_spawn(); MarkRacerTableReady();
-    rr95_rider_colors_race_begin(); rr95_achievements_race_begin(); ResetForkCommandIndex();
+    rr95_rider_colors_race_begin(); rr95_weapon_race_begin(); rr95_achievements_race_begin(); ResetForkCommandIndex();
     SelectPackRiderNameSet(rand() % 100);
     if (g_bHasJoinedNetwork | g_bIsNetworkHost) {
         for (i = 1; i < GetNetworkClientCount(); i++) {

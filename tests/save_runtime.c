@@ -3,6 +3,8 @@
 #include "RECORDS.H"
 #include "rider_colors_bridge.h"
 #include "../src/features/save_slots.h"
+#include "../src/features/owned_bikes.h"
+#include "../src/features/owned_weapon.h"
 #if defined(_WIN64)
 #include "racer_data_native.h"
 #include "OPPONENTDATA.H"
@@ -33,6 +35,7 @@ void __cdecl ShowErrorMessage(const char *caption, const char *format, ...)
 { (void)caption; error = format; }
 void __fastcall SetGameMode(int next) { mode = next; }
 int GetRandomInt(void) { return ++random_calls; }
+int rr95_weapon_to_start_with(void) { return RR95_CLUB; }
 void rr95_rider_colors_saved(const char *path) { CHECK(!strcmp(path, g_szSaveFilePath)); ++saved; }
 void rr95_rider_colors_loaded(const char *path) { CHECK(!strcmp(path, g_szSaveFilePath)); ++loaded; }
 
@@ -59,10 +62,10 @@ static void expect_image(const BYTE image[RR95_SAVE_BYTES])
     FILE *file = fopen(g_szSaveFilePath, "rb");
     CHECK(file != NULL);
     if (!file) return;
-    BYTE data[RR95_SAVE_BYTES + 1];
+    BYTE data[RR95_SAVE_BYTES + RR95_OWNED_BYTES + 1];
     size_t size = fread(data, 1, sizeof data, file);
-    CHECK(size == RR95_SAVE_BYTES);
-    if (size == RR95_SAVE_BYTES) CHECK(!memcmp(image, data, RR95_SAVE_BYTES));
+    CHECK(size == RR95_SAVE_BYTES + RR95_OWNED_BYTES);
+    if (size >= RR95_SAVE_BYTES) CHECK(!memcmp(image, data, RR95_SAVE_BYTES));
     CHECK(fclose(file) == 0);
 }
 
@@ -164,6 +167,26 @@ int main(void)
     memset(image + RR95_SAVE_BYTES, 0x5a, sizeof image - RR95_SAVE_BYTES);
     replace_image(image, sizeof image);
     expect_load();
+    CHECK(rr95_owned_bikes()->bike[1] == RR95_NO_BIKE);
+
+    /* Three bikes, riding the second, come back from the file; a save from before the garage has one bike. */
+    static const uint32_t prices[RR95_BIKE_TYPES] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
+    CHECK(rr95_owned_buy(7, false, prices) == RR95_DEAL_SOLD && rr95_owned_buy(3, false, prices) == RR95_DEAL_SOLD);
+    CHECK(rr95_owned_ride(1));
+    RROwnedBikes three = *rr95_owned_bikes();
+    CHECK(rr95_owned_weapon() == RR95_CLUB);
+    rr95_owned_weapon_set(RR95_CHAIN);
+    SaveGameData();
+    CHECK(!error && !g_bUnsavedChanges);
+    forget_career();
+    CHECK(rr95_owned_bikes()->bike[1] == RR95_NO_BIKE);
+    LoadUserSaveData();
+    CHECK(!error && g_abLocalPlayer[PLAYER_BIKE] == 7 && !memcmp(rr95_owned_bikes(), &three, sizeof three));
+    CHECK(rr95_owned_weapon() == RR95_CHAIN);
+    replace_image(image, RR95_SAVE_BYTES);
+    expect_load();
+    CHECK(rr95_owned_bikes()->bike[0] == career[PLAYER_BIKE] && rr95_owned_bikes()->bike[1] == RR95_NO_BIKE);
+    CHECK(rr95_owned_weapon() == RR95_CLUB);
     CHECK(DeleteFileA(g_szSaveFilePath));
     if (!failures) puts("160-byte save image, native attitude round trip and incomplete-read rejection checked.");
     return failures ? 1 : 0;

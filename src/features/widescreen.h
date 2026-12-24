@@ -9,6 +9,7 @@ bool rr95_widescreen_startup(RRSettings *settings);
 bool rr95_widescreen_enabled(void);
 bool rr95_widescreen_select(bool enabled);
 bool rr95_menu_art_available(void);
+extern bool (*rr95_menu_art_skip_hook)(const char *name);
 bool rr95_menu_art_enabled(void);
 bool rr95_menu_art_select(bool enabled);
 bool rr95_menu_art_active(void);

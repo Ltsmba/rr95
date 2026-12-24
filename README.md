@@ -1,3 +1,5 @@
+> **Modified version.** This branch adds Big Game Mode features to rr95 1.0.0 and is not an official rr95 release. See [what is different](docs/BIG_GAME_FEATURES.md).
+
 <h3 align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/rr95-dark.webp">

@@ -19,6 +19,9 @@
 #include "../compat/options_shadow_bridge.h"
 #include "../compat/achievements_bridge.h"
 #include "../compat/upstream_declarations.h"
+#include "../compat/garage_bridge.h"
+#include "../compat/owned_bikes_bridge.h"
+#include "../compat/owned_weapon_bridge.h"
 // Menu joystick/cursor callbacks and the 0x00468f50..0x0046b023 initialized image.
 // Joystick helpers precede the cursor callbacks in retail. The intervening
 // scroll/track data must precede the prices and general-menu tables below.
@@ -539,7 +542,7 @@ void ResetCharacterCareer(void)
         *(DWORD *)&g_abLocalPlayer[PLAYER_CASH] = g_awStartingCash[g_abLocalPlayer[PLAYER_CHARACTER]];
     }
     g_abLocalPlayer[PLAYER_BIKE] = g_abBikeTypeTable[g_bSelectedRacerIndex * LEVEL_COUNT + g_abLocalPlayer[PLAYER_LEVEL]];
-    sprintf(g_szDebugMsgBuffer, "level %d bike %d\n", g_abLocalPlayer[PLAYER_LEVEL], g_abLocalPlayer[PLAYER_BIKE]);
+    rr95_owned_bikes_reset(); rr95_owned_weapon_reset(); sprintf(g_szDebugMsgBuffer, "level %d bike %d\n", g_abLocalPlayer[PLAYER_LEVEL], g_abLocalPlayer[PLAYER_BIKE]);
     OutputDebugStringA(g_szDebugMsgBuffer);
     InitializeRacerSpecs();
 }
@@ -703,6 +706,7 @@ void __fastcall DrawDialogMessage(int nId, DWORD dwFlags)
                 rect.bottom -= 6;
                 nFormat = 0x802a;
             }
+            if (nId >= 0x474100) nFormat |= DT_NOPREFIX; // rr95's own titles: Lost & Found
             SetTextColor(hDc, 0);
             DrawTextEx(hDc, pszText, -1, &rect, nFormat, 0);
             OffsetRect(&rect, -2, -2);
@@ -1164,6 +1168,7 @@ void __fastcall BuildStatusLineText(DWORD dwFlags)
     char *pszCurrency;
     char *pExtension;
 
+    if (rr95_garage_status(dwFlags)) return;
     if (dwFlags & PLAYER_SUMMARY) {
         pszName = GetPlayerDisplayName();
         if (g_dwGameMode == GAME_MODE_BIG_GAME) {
@@ -1570,12 +1575,13 @@ DWORD __fastcall AcknowledgeRaceResult(MenuControl *pControl)
     if (g_dwGameMode == GAME_MODE_BIG_GAME) {
         if (pControl->dwCtrlId != MESSAGE_BUSTED) {
             dwCost = g_adwBikePrices[g_abLocalPlayer[PLAYER_BIKE]] / RESULT_REPAIR_DIVISOR;
-            sprintf(g_szDynamicText, g_pLocaleStrings[RESULT_REPAIR_FORMAT], GetPlayerDisplayName(), dwCost);
+            sprintf(g_szDynamicText, g_pLocaleStrings[RESULT_REPAIR_FORMAT], GetPlayerDisplayName(), dwCost); rr95_weapon_lost_note(g_szDynamicText, sizeof(g_szDynamicText));
         } else {
             dwCost = (g_abLocalPlayer[PLAYER_LEVEL] * 5 + 5) * 0x50;
-            sprintf(g_szDynamicText, g_pLocaleStrings[RESULT_FINE_FORMAT], GetPlayerDisplayName(), dwCost);
+            sprintf(g_szDynamicText, g_pLocaleStrings[RESULT_FINE_FORMAT], GetPlayerDisplayName(), dwCost); rr95_weapon_lost_note(g_szDynamicText, sizeof(g_szDynamicText));
         }
         if (*(DWORD *)&g_abLocalPlayer[PLAYER_CASH] < dwCost) {
+            if (rr95_bike_bill_pay(dwCost, pControl->dwCtrlId == MESSAGE_BUSTED)) return MENU_SCREEN_RESULT_MESSAGE;
             g_ResultMessageControl.dwCtrlId = MESSAGE_BROKE;
             ResetCharacterCareer();
         } else {

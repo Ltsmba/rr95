@@ -145,6 +145,7 @@ char __fastcall IsAttackAnimBackhandOrKick(struct Racer *p) { (void)p; return 1;
 void __fastcall ApplyAttackHitDamage(struct Racer *a,struct Racer *b) { (void)a;(void)b; ++hits; }
 void __fastcall ApplyAttitudeDelta(struct Racer *a,struct Racer *b,int event) { (void)a;(void)b;(void)event; }
 void __fastcall PublishWeaponHandover(struct Racer *a,struct Racer *b) { (void)a;(void)b; ++handed_over; }
+void rr95_weapon_stolen(struct Rider *a, struct Rider *b) { (void)a; (void)b; }
 int GetRandomInt(void) { return random_value; }
 BYTE g_abLocalPlayer[32];
 

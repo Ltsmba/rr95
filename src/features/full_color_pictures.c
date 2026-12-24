@@ -31,6 +31,7 @@ typedef struct Failure {
 static bool enabled = true;
 static Slot slots[SLOTS];
 static uint64_t generations, uses;
+bool (*rr95_full_color_picture_hook)(const char *name, uint32_t *frame);
 
 bool rr95_full_color_pictures_startup(RRSettings *settings)
 {
@@ -120,7 +121,7 @@ static bool find(const char *name, const char *extension, char *path, size_t siz
     return n > 0 && (size_t)n < size && !access(path, 0);
 }
 
-static bool decode_named(const char *name, uint32_t *frame)
+bool rr95_full_color_picture_named(const char *name, uint32_t *frame)
 {
     char path[NAME_SIZE * 2];
     return (find(name, ".JPG", path, sizeof path) || find(name, ".RRI", path, sizeof path)) &&
@@ -133,6 +134,7 @@ static uint32_t *build(const char *name)
 {
     uint32_t *frame = calloc((size_t)RR_PICTURE_WIDTH * RR_PICTURE_HEIGHT, sizeof *frame);
     if (!frame) return NULL;
+    if (rr95_full_color_picture_hook && rr95_full_color_picture_hook(name, frame)) return frame;
     bool postcard = !strncmp(name, "Postcard/", 9);
     const char *shared_name = postcard ? "Postcard" : !strncmp(name, "Street/", 7) ? "Street" : NULL;
     if (shared_name) {
@@ -149,7 +151,7 @@ static uint32_t *build(const char *name)
             memcpy(frame, shared->pixels, (size_t)RR_PICTURE_WIDTH * RR_PICTURE_HEIGHT * sizeof *frame);
         }
     }
-    if (!decode_named(name, frame)) {
+    if (!rr95_full_color_picture_named(name, frame)) {
         free(frame);
         return NULL;
     }

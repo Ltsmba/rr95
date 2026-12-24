@@ -421,6 +421,8 @@ int rr95_display_menu_draw_text(void *window, void *context, uint32_t color, cha
 
 char *rr95_display_menu_heading(uint32_t id)
 {
+    char *added = rr95_menu_text_hook ? rr95_menu_text_hook(id, 1) : NULL;
+    if (added) return added;
     if (id != 394) return g_pLocaleStrings[id];
     return options_page != RR_OPTIONS_ROOT ?
         rr95_options_categories_text(RR95_OPTIONS_DISPLAY + options_page - RR_OPTIONS_DISPLAY) :
@@ -564,8 +566,12 @@ static char *look_text(uint32_t id)
     }
 }
 
+char *(*rr95_menu_text_hook)(uint32_t id, int heading);
+
 char *rr95_display_menu_text(uint32_t id)
 {
+    char *added = rr95_menu_text_hook ? rr95_menu_text_hook(id, 0) : NULL;
+    if (added) return added;
     if (id >= LABEL_SKY && id <= LABEL_LOOK_LAST) return look_text(id);
     if (id == LABEL_COURSE_MAP) return rr_display_text(RR_TEXT_COURSE_MAP);
     if (id == HELP_COURSE_MAP) return *error_text ? error_text : rr_display_text(RR_TEXT_COURSE_MAP_HELP);
@@ -940,8 +946,11 @@ static void prepare_categories(void)
         shim_log("options menu: category labels exceed the available space");
 }
 
+void (*rr95_menu_prepare_hook)(int screen);
+
 void rr95_display_menu_prepare(int screen)
 {
+    if (rr95_menu_prepare_hook) rr95_menu_prepare_hook(screen);
     cd_help_visible = false;
     rr95_vibration_prepare(screen);
     rr95_gamepad_glyphs_prepare(screen);
@@ -1729,8 +1738,12 @@ static int mix_activate(MenuControl *control, int action)
     return 0;
 }
 
+int (*rr95_menu_help_hook)(void *window, uint32_t help_id);
+static uint32_t help_id_due;
+
 unsigned rr95_display_menu_help_format(MenuControl *control)
 {
+    help_id_due = control->dwHelpId;
     if (popup_kind == POPUP_CD_PLAYER && control > &popup[0] && control < &popup[CD_ROWS]) {
         unsigned format = graphics_controls[feature_row].dwDrawFlags;
         return control->dwHelpId == RR95_CD_HELP_PLAYER && !*error_text ? RR95_CD_HELP_FORMAT | format : format;
@@ -1746,6 +1759,12 @@ unsigned rr95_display_menu_help_format(MenuControl *control)
 
 int rr95_display_menu_draw_help(void *window, unsigned format)
 {
+    uint32_t help_id = help_id_due;
+    help_id_due = 0;
+    if (rr95_menu_help_hook && rr95_menu_help_hook(window, help_id)) {
+        cd_help_visible = false;
+        return 1;
+    }
     cd_help_visible = (format & RR95_CD_HELP_FORMAT) && rr95_cd_player_draw_help(window);
     return cd_help_visible;
 }

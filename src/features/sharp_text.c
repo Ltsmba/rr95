@@ -496,7 +496,7 @@ static uint32_t image_sample(const MenuImage *image, double x, double y)
     for (unsigned shift = 0; shift < 32; shift += 8) {
         double channel = 0;
         for (int i = 0; i < 4; ++i) channel += ((sample[i] >> shift) & 255) * weight[i];
-        result |= (uint32_t)lround(channel) << shift;
+        result |= (uint32_t)(channel + 0.5) << shift;
     }
     return result;
 }

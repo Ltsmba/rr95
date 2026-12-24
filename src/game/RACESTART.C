@@ -4,6 +4,7 @@
 #include "../compat/vibration_bridge.h"
 #include "../compat/course_map_bridge.h"
 #include "../compat/achievements_bridge.h"
+#include "../compat/owned_weapon_bridge.h"
 #include "../compat/cd_player_bridge.h"
 #include "../compat/opponents_bridge.h"
 #include "BIKEIMPACT.H"
@@ -108,6 +109,7 @@ void __fastcall EndRaceWithOutcome(int nState, int nDelay)
             g_nGameRaceState = ((g_bHasJoinedNetwork | g_bIsNetworkHost) ? 1 : 3) <= rr95_opponents_place(g_bPlayerFinishOrder);
             g_nGameRaceState += RACE_OUTCOME_PODIUM;
         } else g_nGameRaceState = nState;
+        rr95_weapon_race_outcome(g_nGameRaceState);
         if (nDelay > 0) g_nRaceEndDelay = nDelay;
         else g_bRaceOver = 1;
         if (g_bIsNetworkHost) {
@@ -141,7 +143,7 @@ int HandleRaceTransition(void)
 {
     HKEY hKey;
 
-    rr95_vibration_stop(); rr95_race_music_stop(); ShutdownAudioOutput(1); rr95_cd_player_end_race();
+    rr95_weapon_race_end(); rr95_vibration_stop(); rr95_race_music_stop(); ShutdownAudioOutput(1); rr95_cd_player_end_race();
     ShutdownRace();
     CaptureJoystick(g_dwMainWindow, 0);
     if (!RegOpenKeyEx(HKEY_LOCAL_MACHINE, "SOFTWARE\\Electronic Arts\\RoadRash 95",
